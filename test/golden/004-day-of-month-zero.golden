@@ -1,0 +1,7 @@
+test/errors/004-day-of-month-zero.hs:9:15: error: [GHC-22250]
+    * cronic: invalid cron expression "0 0 0 * *"
+        in the day of month field: 0 is out of range (1-31)
+    * In the first argument of 'print', namely '(cron "0 0 0 * *")'
+      In the expression: print (cron "0 0 0 * *")
+      In an equation for 'main': main = print (cron "0 0 0 * *")
+

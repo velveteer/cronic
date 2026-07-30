@@ -1,0 +1,7 @@
+test/errors/002-hour-out-of-range.hs:9:15: error: [GHC-22250]
+    * cronic: invalid cron expression "0 24 * * *"
+        in the hour field: 24 is out of range (0-23)
+    * In the first argument of 'print', namely '(cron "0 24 * * *")'
+      In the expression: print (cron "0 24 * * *")
+      In an equation for 'main': main = print (cron "0 24 * * *")
+

@@ -1,0 +1,7 @@
+test/errors/005-step-zero.hs:9:15: error: [GHC-22250]
+    * cronic: invalid cron expression "*/0 * * * *"
+        in the minute field: the stepping must be greater than 0
+    * In the first argument of 'print', namely '(cron "*/0 * * * *")'
+      In the expression: print (cron "*/0 * * * *")
+      In an equation for 'main': main = print (cron "*/0 * * * *")
+

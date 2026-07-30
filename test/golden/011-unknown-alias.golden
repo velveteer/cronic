@@ -1,0 +1,12 @@
+test/errors/011-unknown-alias.hs:9:15: error: [GHC-22250]
+    * cronic: invalid cron expression "@reboot"
+      Symparsec parse error:
+      1:8
+        |
+      1 | @reboot
+        |        ^
+      expected an alias: @yearly, @monthly, @weekly, @daily or @hourly
+    * In the first argument of 'print', namely '(cron "@reboot")'
+      In the expression: print (cron "@reboot")
+      In an equation for 'main': main = print (cron "@reboot")
+

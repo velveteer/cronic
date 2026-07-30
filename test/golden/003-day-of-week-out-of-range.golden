@@ -1,0 +1,7 @@
+test/errors/003-day-of-week-out-of-range.hs:9:15: error: [GHC-22250]
+    * cronic: invalid cron expression "0 0 * * 8"
+        in the day of week field: 8 is out of range (0-7)
+    * In the first argument of 'print', namely '(cron "0 0 * * 8")'
+      In the expression: print (cron "0 0 * * 8")
+      In an equation for 'main': main = print (cron "0 0 * * 8")
+

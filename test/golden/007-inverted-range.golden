@@ -1,0 +1,7 @@
+test/errors/007-inverted-range.hs:9:15: error: [GHC-22250]
+    * cronic: invalid cron expression "5-3 * * * *"
+        in the minute field: range 5-3 starts after it ends
+    * In the first argument of 'print', namely '(cron "5-3 * * * *")'
+      In the expression: print (cron "5-3 * * * *")
+      In an equation for 'main': main = print (cron "5-3 * * * *")
+

@@ -1,0 +1,7 @@
+test/errors/006-step-out-of-range.hs:9:15: error: [GHC-22250]
+    * cronic: invalid cron expression "*/90 * * * *"
+        in the minute field: stepping 90 is out of range (1-59)
+    * In the first argument of 'print', namely '(cron "*/90 * * * *")'
+      In the expression: print (cron "*/90 * * * *")
+      In an equation for 'main': main = print (cron "*/90 * * * *")
+

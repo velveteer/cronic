@@ -1,0 +1,7 @@
+test/errors/001-minute-out-of-range.hs:9:15: error: [GHC-22250]
+    * cronic: invalid cron expression "99 * * * *"
+        in the minute field: 99 is out of range (0-59)
+    * In the first argument of 'print', namely '(cron "99 * * * *")'
+      In the expression: print (cron "99 * * * *")
+      In an equation for 'main': main = print (cron "99 * * * *")
+

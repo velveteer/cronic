@@ -1,0 +1,13 @@
+test/errors/009-too-few-fields.hs:9:15: error: [GHC-22250]
+    * cronic: invalid cron expression "0 3 * *"
+      Symparsec parse error:
+      1:8
+        |
+      1 | 0 3 * *
+        |        ^
+      while parsing literal ' ':
+      needed 1 chars, but only 0 remain
+    * In the first argument of 'print', namely '(cron "0 3 * *")'
+      In the expression: print (cron "0 3 * *")
+      In an equation for 'main': main = print (cron "0 3 * *")
+

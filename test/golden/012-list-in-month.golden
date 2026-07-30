@@ -1,0 +1,13 @@
+test/errors/012-list-in-month.hs:9:15: error: [GHC-22250]
+    * cronic: invalid cron expression "0 0 * jan,smarch *"
+      Symparsec parse error:
+      1:14
+        |
+      1 | 0 0 * jan,smarch *
+        |              ^
+      expected a month name (jan-dec) or a number
+    * In the first argument of 'print', namely
+        '(cron "0 0 * jan,smarch *")'
+      In the expression: print (cron "0 0 * jan,smarch *")
+      In an equation for 'main': main = print (cron "0 0 * jan,smarch *")
+
