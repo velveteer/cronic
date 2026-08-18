@@ -20,8 +20,8 @@ nightly = cron "99 * * * *"
 ```
 
 ```
-    • cronic: invalid cron expression "99 * * * *"
-        in the minute field: 99 is out of range (0-59)
+• cronic: invalid cron expression "99 * * * *"
+    in the minute field: 99 is out of range (0-59)
 ```
 
 ## API
