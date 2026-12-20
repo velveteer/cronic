@@ -1,5 +1,8 @@
 -- | The wording of cronic's diagnostics. Nothing here runs unless an
 -- expression is actually going to be rejected, see "Cronic.Internal.Compile".
+--
+-- This is an internal module. Its API may change in any release, without
+-- the major version bump the PVP would otherwise call for.
 module Cronic.Internal.Error
   ( type Header
   , type RenderErr
@@ -15,6 +18,7 @@ import Cronic.Internal.Validate (type CronErr (..), type FldName (..))
 type Header :: Symbol -> ErrorMessage
 type Header str = Text "cronic: invalid cron expression " :<>: ShowType str
 
+-- | The line after the 'Header', describing a bounds violation.
 type RenderErr :: CronErr -> ErrorMessage
 type family RenderErr e where
   RenderErr (EOutOfRange nm n lo hi) = InFld nm (OutOfRange n lo hi)

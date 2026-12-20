@@ -3,6 +3,9 @@
 --
 -- A failure holds the smallest thing that describes it, either symparsec's own
 -- message or a 'CronErr', so deciding validity never builds an 'ErrorMessage'.
+--
+-- This is an internal module. Its API may change in any release, without
+-- the major version bump the PVP would otherwise call for.
 module Cronic.Internal.Compile
   ( type CronResult (..)
   , type CronFail (..)
@@ -98,11 +101,16 @@ reifyCron = reifyResult @str @(ParseCron str)
 -- GHC never reduces a type family in an index position, so
 -- @Cron ('SchedOf' "0 25 * * *")@ compiles and the 25 goes unreported. Add
 -- 'ValidCron' on the same expression to check it.
+--
+-- @SchedOf'@ is internal. It returns the schedule on success and raises the
+-- expression's 'TypeError' otherwise.
 type SchedOf :: Symbol -> Sched
 type SchedOf str = SchedOf' str (ParseCron str)
 
 -- | Whether a cron expression is valid, without rejecting the program if it
 -- is not. Reaches no part of "Cronic.Internal.Error".
+--
+-- @IsOk@ is internal. It is 'True' for a successful parse.
 type IsValidCron :: Symbol -> Bool
 type IsValidCron str = IsOk (ParseCron str)
 

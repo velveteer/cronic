@@ -1,0 +1,74 @@
+name: Upload Hackage Candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Release tag, v<version> as in cronic.cabal (v0.1.0.0)'
+        required: true
+
+env:
+  RELEASE: ${{ inputs.release }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Match the tag to the package version
+        run: |
+          version=$(awk '/^version:/ { print $2; exit }' cronic.cabal)
+          test "$RELEASE" = "v$version" || { echo "Tag $RELEASE does not match cronic $version"; exit 1; }
+
+      - uses: haskell-actions/setup@v2
+        id: setup
+        with:
+          ghc-version: '9.14'
+          cabal-version: '3.14'
+
+      - name: Configure
+        run: |
+          cabal update
+          cabal configure --enable-tests
+
+      - name: Cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ${{ steps.setup.outputs.cabal-store }}
+            dist-newstyle
+          key: ${{ runner.os }}-ghc-${{ steps.setup.outputs.ghc-version }}-${{ hashFiles('**/*.cabal', 'cabal.project') }}
+          restore-keys: |
+            ${{ runner.os }}-ghc-${{ steps.setup.outputs.ghc-version }}-
+
+      - name: Build
+        run: cabal build all
+
+      - name: Test
+        run: cabal test all --test-show-details=direct
+
+      - name: Check metadata
+        run: cabal check
+
+      - name: Package
+        run: cabal sdist
+
+      - name: Build and test the release tarball
+        run: bash .github/check-sdist.sh
+
+      - name: Documentation
+        run: cabal haddock --haddock-for-hackage --enable-doc
+
+      - name: Upload candidate to Hackage
+        env:
+          HACKAGE_USERNAME: ${{ secrets.HACKAGE_USERNAME }}
+          HACKAGE_PASSWORD: ${{ secrets.HACKAGE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          id="cronic-${RELEASE#v}"
+          cabal upload --username="$HACKAGE_USERNAME" --password="$HACKAGE_PASSWORD" \
+            "dist-newstyle/sdist/${id}.tar.gz"
+          cabal upload --documentation --username="$HACKAGE_USERNAME" --password="$HACKAGE_PASSWORD" \
+            "dist-newstyle/${id}-docs.tar.gz"

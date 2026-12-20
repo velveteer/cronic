@@ -1,4 +1,7 @@
 -- | 'Symbol' helpers not provided by symparsec's "Data.Type.Symbol".
+--
+-- This is an internal module. Its API may change in any release, without
+-- the major version bump the PVP would otherwise call for.
 module Cronic.Internal.Symbol
   ( type ToLower
   ) where

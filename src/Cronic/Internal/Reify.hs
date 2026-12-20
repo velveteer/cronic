@@ -2,6 +2,9 @@
 --
 -- Bounds belong to "Cronic.Internal.Validate" and no constraint here stands in
 -- for them, so a hand-built 'Sched' fails at run time rather than in the types.
+--
+-- This is an internal module. Its API may change in any release, without
+-- the major version bump the PVP would otherwise call for.
 module Cronic.Internal.Reify
   ( type ReifySched (..)
   ) where
@@ -29,6 +32,7 @@ nat = orDie ("schedule index " <> show n <> " does not fit in Int") (toIntegralS
   where
     n = natVal (Proxy @n)
 
+-- | A type-level schedule brought down to @cron@'s value.
 type ReifySched :: Sched -> Constraint
 class ReifySched s where
   reifySched :: C.CronSchedule

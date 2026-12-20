@@ -13,25 +13,84 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ghc: ['9.10.3', '9.12.2', '9.14.1']
+        ghc: ['9.10', '9.12', '9.14']
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - uses: haskell-actions/setup@v2
         id: setup
         with:
           ghc-version: ${{ matrix.ghc }}
-          cabal-version: latest
+          cabal-version: '3.14'
 
-      - run: cabal build all --dry-run
+      - name: Configure
+        run: |
+          cabal update
+          cabal configure --enable-tests
 
-      - uses: actions/cache@v4
+      - name: Cache
+        uses: actions/cache@v5
         with:
-          path: ${{ steps.setup.outputs.cabal-store }}
-          key: ${{ runner.os }}-ghc-${{ matrix.ghc }}-${{ hashFiles('**/plan.json') }}
-          restore-keys: ${{ runner.os }}-ghc-${{ matrix.ghc }}-
+          path: |
+            ${{ steps.setup.outputs.cabal-store }}
+            dist-newstyle
+          key: ${{ runner.os }}-ghc-${{ steps.setup.outputs.ghc-version }}-${{ hashFiles('**/*.cabal', 'cabal.project') }}
+          restore-keys: |
+            ${{ runner.os }}-ghc-${{ steps.setup.outputs.ghc-version }}-
 
-      - run: cabal build all
+      - name: Build
+        run: cabal build all
 
-      - run: cabal test all --test-show-details=direct
+      - name: Test
+        run: cabal test all --test-show-details=direct
+
+      - name: Check metadata
+        run: cabal check
+
+      - name: Package
+        run: cabal sdist
+
+      - name: Build and test the release tarball
+        run: bash .github/check-sdist.sh
+
+      - name: Documentation
+        run: cabal haddock --haddock-for-hackage --enable-doc
+
+  # The goldens read GHC's rendering of a type error, so they run on exactly
+  # the compiler they were recorded with.
+  golden:
+    name: Error goldens
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: haskell-actions/setup@v2
+        id: setup
+        with:
+          ghc-version: '9.14.2'
+          cabal-version: '3.14'
+
+      - name: Configure
+        run: |
+          cabal update
+          cabal configure --enable-tests -fgolden
+
+      - name: Cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ${{ steps.setup.outputs.cabal-store }}
+            dist-newstyle
+          key: ${{ runner.os }}-golden-ghc-${{ steps.setup.outputs.ghc-version }}-${{ hashFiles('**/*.cabal', 'cabal.project') }}
+          restore-keys: |
+            ${{ runner.os }}-golden-ghc-${{ steps.setup.outputs.ghc-version }}-
+
+      # Cabal writes the package environment file the goldens compile against
+      # only once a command finishes, so the build has to be its own step.
+      - name: Build
+        run: cabal build all
+
+      - name: Test
+        run: cabal test cronic-golden --test-show-details=direct

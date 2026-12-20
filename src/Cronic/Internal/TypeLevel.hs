@@ -1,4 +1,7 @@
 -- | Type-level odds and ends with nothing cron-specific about them.
+--
+-- This is an internal module. Its API may change in any release, without
+-- the major version bump the PVP would otherwise call for.
 module Cronic.Internal.TypeLevel
   ( type KnownBool (..)
   , type Con5
@@ -16,6 +19,8 @@ data Con4 con arg
 
 type instance App (Con4 f) arg = Con3 (f arg)
 
+-- | A defunctionalised five-argument constructor, applied one argument at a
+-- time.
 type Con5 :: (a -> b -> c -> d -> e -> f) -> a ~> b ~> c ~> d ~> e ~> f
 data Con5 con arg
 type instance App (Con5 f) arg = Con4 (f arg)
