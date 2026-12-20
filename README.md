@@ -80,15 +80,15 @@ rides on `ValidCron`, which `cron`, `cronOf` and `cronI` all carry. Write
 cabal build all && cabal test all
 ```
 
-The type-error goldens pin GHC 9.14.1's rendering and are off by default:
+The type-error goldens pin GHC 9.14.2's rendering and are off by default:
 
 ```
-cabal test cronic-golden -fgolden
+cabal build all -fgolden && cabal test cronic-golden -fgolden
 ```
 
 The differential corpus under `test/Corpus` is generated and committed.
 Regenerate it after changing the generator:
 
 ```
-cabal run cronic-gen-corpus
+cabal run cronic-gen-corpus -fgen-corpus
 ```

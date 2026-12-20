@@ -16,10 +16,9 @@ homepage:           https://github.com/velveteer/cronic
 bug-reports:        https://github.com/velveteer/cronic/issues
 category:           System, Types
 build-type:         Simple
-tested-with:        GHC ==9.10.3 || ==9.12.2 || ==9.14.1
+tested-with:        GHC ==9.10.3 || ==9.12.5 || ==9.14.2
 extra-doc-files:
   CHANGELOG.md
-  logo.png
   README.md
 
 extra-source-files:
@@ -35,6 +34,14 @@ source-repository head
 --     cabal test cronic-golden -fgolden
 flag golden
   description: Build the type-error golden tests.
+  default:     False
+  manual:      True
+
+-- Regenerates the differential corpus under test/Corpus. Off by default so
+-- that its dependencies never reach a downstream build plan.
+--     cabal run cronic-gen-corpus -fgen-corpus
+flag gen-corpus
+  description: Build the corpus generator.
   default:     False
   manual:      True
 
@@ -89,7 +96,7 @@ test-suite cronic-test
     , tasty        >=1.4  && <1.6
     , tasty-hunit  >=0.10 && <0.11
     , text         >=2.0  && <2.2
-    , time         >=1.12 && <1.16
+    , time         >=1.12 && <1.17
 
   default-language: GHC2024
 
@@ -123,13 +130,16 @@ executable cronic-gen-corpus
   hs-source-dirs:   test/gen
   ghc-options:      -threaded -with-rtsopts=-N
 
+  if !flag(gen-corpus)
+    buildable: False
+
   build-depends:
     , async       >=2.2  && <2.3
     , base        >=4.20 && <5
     , containers  >=0.6  && <0.9
     , cron        ^>=0.7
     , directory   >=1.3  && <1.4
-    , QuickCheck  >=2.14 && <2.17
+    , QuickCheck  >=2.14 && <2.20
     , text        >=2.0  && <2.2
 
   default-language: GHC2024

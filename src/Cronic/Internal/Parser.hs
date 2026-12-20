@@ -2,6 +2,9 @@
 --
 -- Inverted ranges (@5-3@) and zero steppings (@*\/0@) are accepted here and
 -- rejected in "Cronic.Internal.Validate".
+--
+-- This is an internal module. Its API may change in any release, without
+-- the major version bump the PVP would otherwise call for.
 module Cronic.Internal.Parser
   ( type PSched
   ) where

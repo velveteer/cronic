@@ -1,0 +1,95 @@
+name: Promote Hackage Candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Release tag, v<version> as in cronic.cabal (v0.1.0.0)'
+        required: true
+
+env:
+  RELEASE: ${{ inputs.release }}
+
+permissions:
+  contents: write
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Match the tag to the package version
+        run: |
+          version=$(awk '/^version:/ { print $2; exit }' cronic.cabal)
+          test "$RELEASE" = "v$version" || { echo "Tag $RELEASE does not match cronic $version"; exit 1; }
+          echo "PACKAGE_ID=cronic-$version" >> "$GITHUB_ENV"
+
+      - name: Refuse an existing tag
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/$RELEASE" > /dev/null; then
+            echo "Tag $RELEASE already exists"
+            exit 1
+          fi
+
+      - uses: haskell-actions/setup@v2
+        with:
+          ghc-version: '9.14'
+          cabal-version: '3.14'
+
+      - name: Package
+        run: |
+          cabal update
+          cabal sdist
+
+      - name: Match the candidate to this commit
+        run: |
+          set -euo pipefail
+          published=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "https://hackage.haskell.org/package/${PACKAGE_ID}")
+          if [ "$published" = 200 ]; then
+            url="https://hackage.haskell.org/package/${PACKAGE_ID}/${PACKAGE_ID}.tar.gz"
+          else
+            url="https://hackage.haskell.org/package/${PACKAGE_ID}/candidate/${PACKAGE_ID}.tar.gz"
+          fi
+          echo "Comparing $url"
+          mkdir -p hackage
+          curl --fail --silent --show-error --location --output "hackage/${PACKAGE_ID}.tar.gz" "$url"
+          cmp "hackage/${PACKAGE_ID}.tar.gz" "dist-newstyle/sdist/${PACKAGE_ID}.tar.gz" \
+            || { echo "$url does not match ${PACKAGE_ID} built at $GITHUB_SHA"; exit 1; }
+
+      - name: Promote the candidate
+        env:
+          HACKAGE_USERNAME: ${{ secrets.HACKAGE_USERNAME }}
+          HACKAGE_PASSWORD: ${{ secrets.HACKAGE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          url="https://hackage.haskell.org/package/${PACKAGE_ID}"
+          status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$url")
+          if [ "$status" = 200 ]; then
+            echo "${PACKAGE_ID} is already published"
+            exit 0
+          fi
+          echo "Publishing candidate ${PACKAGE_ID}..."
+          curl --fail --silent --show-error --output /dev/null \
+            --user "$HACKAGE_USERNAME:$HACKAGE_PASSWORD" \
+            --header 'Accept: text/html' --request POST \
+            "${url}/candidate/publish"
+          status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$url")
+          test "$status" = 200 || { echo "Published package not found at $url (HTTP $status)"; exit 1; }
+
+      # Hackage's doc builder may lack a GHC new enough for cronic, so the
+      # published package gets the docs built here.
+      - name: Upload documentation
+        env:
+          HACKAGE_USERNAME: ${{ secrets.HACKAGE_USERNAME }}
+          HACKAGE_PASSWORD: ${{ secrets.HACKAGE_PASSWORD }}
+        run: |
+          cabal haddock --haddock-for-hackage --enable-doc
+          cabal upload --documentation --publish \
+            --username="$HACKAGE_USERNAME" --password="$HACKAGE_PASSWORD" \
+            "dist-newstyle/${PACKAGE_ID}-docs.tar.gz"
+
+      - name: Tag
+        run: |
+          git tag "$RELEASE" "$GITHUB_SHA"
+          git push origin "$RELEASE"

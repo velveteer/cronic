@@ -1,5 +1,8 @@
 -- | Bounds checking, replicating @cron@'s @validCF@ \/ @validBF@ \/
 -- @mkRangeField@ \/ @mkStepField@.
+--
+-- This is an internal module. Its API may change in any release, without
+-- the major version bump the PVP would otherwise call for.
 module Cronic.Internal.Validate
   ( type FldName (..)
   , type CronErr (..)
@@ -31,6 +34,7 @@ type family FldBounds nm where
   FldBounds Month = '(1, 12)
   FldBounds Dow = '(0, 7)
 
+-- | The first bounds violation in a parsed schedule, if any.
 type CheckSched :: Sched -> Maybe CronErr
 type family CheckSched sch where
   CheckSched (MkSched mi h dom mo dow) =
