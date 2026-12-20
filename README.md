@@ -1,8 +1,5 @@
 <h1 align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/velveteer/cronic/main/logo-dark.svg">
-    <img src="https://raw.githubusercontent.com/velveteer/cronic/main/logo.svg" alt="" width="82">
-  </picture><br>
+  <img src="https://raw.githubusercontent.com/velveteer/cronic/main/logo.svg" alt="" width="82"><br>
   cronic
 </h1>
 
