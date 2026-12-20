@@ -5,6 +5,15 @@
 
 <p align="center">A type-level crontab for Haskell.</p>
 
+<p align="center">
+<a href="https://github.com/velveteer/cronic/actions">
+  <img src="https://img.shields.io/github/actions/workflow/status/velveteer/cronic/ci.yml?branch=main&style=for-the-badge" alt="CI badge" />
+</a>
+<a href="https://hackage.haskell.org/package/cronic">
+  <img src="https://img.shields.io/hackage/v/cronic?label=hackage&style=for-the-badge" alt="Hackage badge" />
+</a>
+</p>
+
 ```haskell
 {-# LANGUAGE DataKinds, RequiredTypeArguments #-}
 import Cronic
