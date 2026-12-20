@@ -14,7 +14,6 @@ module Cronic.Indexed
     -- $reexports
   , type SchedOf
   , type ValidCron
-  , type Sched (..)
   ) where
 
 import Data.Kind (type Type)
@@ -26,12 +25,17 @@ import Cronic.Schedule (type Sched (..))
 
 -- $reexports
 -- Writing a 'Cron' type takes 'SchedOf', and a combinator over one takes
--- 'ValidCron'.
+-- 'ValidCron'. Constraints that inspect the schedule itself match on the AST
+-- in "Cronic.Schedule".
 
 -- | A 'CronSchedule' tagged with the schedule it came from.
 type Cron :: Sched -> Type
 newtype Cron sched = UnsafeCron {toCronSchedule :: CronSchedule}
-  deriving (Eq, Show)
+  deriving (Eq)
+
+-- | Shows the 'CronSchedule' alone, as the index is not a value.
+instance Show (Cron sched) where
+  showsPrec d = showsPrec d . toCronSchedule
 
 -- Without this 'coerce' would retag any 'Cron' with any schedule. It binds
 -- only while 'UnsafeCron' is out of scope, hence 'unsafeCron' instead.

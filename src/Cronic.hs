@@ -11,6 +11,8 @@
 --
 -- The check rides on 'ValidCron', which 'cron', 'cronOf' and
 -- 'Cronic.Indexed.cronI' carry and 'SchedOf' does not.
+--
+-- The type-level AST that 'SchedOf' produces lives in "Cronic.Schedule".
 module Cronic
   ( cron
   , cronOf
@@ -23,9 +25,6 @@ module Cronic
 
     -- * Re-exports
   , CronSchedule
-  , type Sched (..)
-  , type Fld (..)
-  , type Base (..)
   ) where
 
 import Data.Text (Text)
@@ -40,7 +39,6 @@ import Cronic.Internal.Compile
   , type ValidCron
   )
 import Cronic.Internal.TypeLevel (boolVal, type KnownBool)
-import Cronic.Schedule
 
 -- | A cron expression, checked at compile time.
 cron :: forall (str :: Symbol) -> (ValidCron str) => CronSchedule
