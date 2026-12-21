@@ -1,6 +1,6 @@
 cabal-version:      3.0
 name:               cronic
-version:            0.1.0.0
+version:            0.1.1.0
 synopsis:           Compile-time validated cron schedules
 description:
   A type-level crontab for Haskell. The cron expression is parsed at compile
