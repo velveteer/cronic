@@ -1,8 +1,8 @@
 -- | Parsing, validating and reifying a cron expression, and the constraints
 -- that carry the outcome.
 --
--- A failure holds the smallest thing that describes it, either symparsec's own
--- message or a 'CronErr', so deciding validity never builds an 'ErrorMessage'.
+-- A failure holds the smallest thing that describes it, a 'ParseErr' or a
+-- 'CronErr', so deciding validity never builds an 'ErrorMessage'.
 --
 -- This is an internal module. Its API may change in any release, without
 -- the major version bump the PVP would otherwise call for.
@@ -25,19 +25,18 @@ import GHC.TypeError
   , type Unsatisfiable
   )
 import GHC.TypeLits (type Symbol)
-import Symparsec.Run (type Run)
 import System.Cron.Types (CronSchedule)
 
-import Cronic.Internal.Error (type Header, type RenderErr)
-import Cronic.Internal.Parser (type PSched)
+import Cronic.Internal.Error (type Header, type RenderErr, type RenderParseErr)
+import Cronic.Internal.Parser (type PSched, type ParseErr)
 import Cronic.Internal.Reify (type ReifySched (..))
 import Cronic.Internal.Validate (type CheckSched, type CronErr)
 import Cronic.Schedule
 
 -- | Why a cron expression was rejected.
 type data CronFail
-  = -- | The grammar rejected it, with symparsec's message.
-    FParse ErrorMessage
+  = -- | The grammar rejected it.
+    FParse ParseErr
   | -- | It parsed, but a field is out of bounds.
     FFld CronErr
 
@@ -49,13 +48,12 @@ type data CronResult
 
 -- | Parse and validate a cron expression at the type level.
 type ParseCron :: Symbol -> CronResult
-type ParseCron str = ParseCronEnd (Run PSched str)
+type ParseCron str = ParseCronEnd (PSched str)
 
-type ParseCronEnd :: Either ErrorMessage (Sched, Symbol) -> CronResult
+type ParseCronEnd :: Either ParseErr Sched -> CronResult
 type family ParseCronEnd r where
   ParseCronEnd (Left e) = Bad (FParse e)
-  -- 'Eof' guarantees the remainder is ""
-  ParseCronEnd (Right '(sch, _rem)) = ParseCronValid sch (CheckSched sch)
+  ParseCronEnd (Right sch) = ParseCronValid sch (CheckSched sch)
 
 type ParseCronValid :: Sched -> Maybe CronErr -> CronResult
 type family ParseCronValid sch me where
@@ -69,7 +67,7 @@ type family ErrOf str r where
 
 type FailMsg :: CronFail -> ErrorMessage
 type family FailMsg f where
-  FailMsg (FParse e) = e
+  FailMsg (FParse e) = RenderParseErr e
   FailMsg (FFld e) = RenderErr e
 
 type SchedOf' :: Symbol -> CronResult -> Sched

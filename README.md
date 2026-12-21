@@ -66,11 +66,11 @@ can wrap into range. cronic parses at `Natural` and rejects it.
 
 ### Long expressions
 
-Parsing spends GHC's `-freduction-depth`, 200 by default, so two ceilings
-apply: about 195 characters overall, and 38 comma-separated terms in one field.
-Past either, GHC reports `Reduction stack overflow` rather than a cron error.
-Only the minute field has the 60 values to reach the second on its own. Raise
-the ceiling where it bites:
+Parsing spends GHC's `-freduction-depth`, 200 by default, on each
+comma-separated term, so one field takes about 95 terms. Past that, GHC
+reports `Reduction stack overflow` rather than a cron error. No field has 95
+distinct values, so only repeated or overlapping terms reach it. Raise the
+ceiling where it bites:
 
 ```haskell
 {-# OPTIONS_GHC -freduction-depth=0 #-}

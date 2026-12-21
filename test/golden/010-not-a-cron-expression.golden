@@ -1,11 +1,6 @@
 test/errors/010-not-a-cron-expression.hs:9:15: error: [GHC-22250]
     * cronic: invalid cron expression "every tuesday"
-      Symparsec parse error:
-      1:1
-        |
-      1 | every tuesday
-        | ^
-      not a base 10 digit: e
+        in the minute field at column 1: expected a number
     * In the first argument of 'print', namely '(cron "every tuesday")'
       In the expression: print (cron "every tuesday")
       In an equation for 'main': main = print (cron "every tuesday")

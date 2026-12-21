@@ -1,11 +1,6 @@
 test/errors/008-too-many-fields.hs:9:15: error: [GHC-22250]
     * cronic: invalid cron expression "* * * * * *"
-      Symparsec parse error:
-      1:11
-        |
-      1 | * * * * * *
-        |           ^
-      expected end of string
+        expected 5 fields, found more
     * In the first argument of 'print', namely '(cron "* * * * * *")'
       In the expression: print (cron "* * * * * *")
       In an equation for 'main': main = print (cron "* * * * * *")

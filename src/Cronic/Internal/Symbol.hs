@@ -1,9 +1,10 @@
--- | 'Symbol' helpers not provided by symparsec's "Data.Type.Symbol".
+-- | Case folding for 'Symbol's, as @cron@ applies it.
 --
 -- This is an internal module. Its API may change in any release, without
 -- the major version bump the PVP would otherwise call for.
 module Cronic.Internal.Symbol
   ( type ToLower
+  , type ToLowerChar
   ) where
 
 import Data.Type.Bool (type If)
@@ -29,6 +30,7 @@ type family ToLowerGo mstr where
   ToLowerGo (Just '(ch, str)) =
     ConsSymbol (ToLowerChar ch) (ToLowerGo (UnconsSymbol str))
 
+-- | Fold one 'Char' to lower case.
 type ToLowerChar :: Char -> Char
 type family ToLowerChar ch where
   -- U+212A KELVIN SIGN, the only code point outside A-Z that

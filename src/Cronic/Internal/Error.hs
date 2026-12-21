@@ -6,12 +6,14 @@
 module Cronic.Internal.Error
   ( type Header
   , type RenderErr
+  , type RenderParseErr
   ) where
 
 import GHC.TypeError (type ErrorMessage (..))
-import GHC.TypeLits (type Symbol)
+import GHC.TypeLits (type AppendSymbol, type Symbol)
 import GHC.TypeNats (type Natural)
 
+import Cronic.Internal.Parser (type ParseErr (..), type Want (..))
 import Cronic.Internal.Validate (type CronErr (..), type FldName (..))
 
 -- | The first line of every rejection, naming the offending expression.
@@ -35,6 +37,39 @@ type family RenderErr e where
     InFld nm (Text "the stepping must be greater than 0")
   RenderErr (EStepRange nm n lo hi) =
     InFld nm (Text "stepping " :<>: OutOfRange n lo hi)
+
+-- | The line after the 'Header', describing why an expression did not parse.
+type RenderParseErr :: ParseErr -> ErrorMessage
+type family RenderParseErr e where
+  RenderParseErr (PExpect nm col want) =
+    InFldAt nm col (Text "expected " :<>: Text (WantLabel want))
+  RenderParseErr (PUnexpected nm col ch) =
+    InFldAt nm col (Text "unexpected " :<>: ShowType ch)
+  RenderParseErr (PTooFew n) =
+    Text "  expected 5 fields, found " :<>: ShowType n
+  RenderParseErr PTooMany = Text "  expected 5 fields, found more"
+  RenderParseErr (PTrailing col) =
+    Text "  at column " :<>: ShowType col :<>: Text ": unexpected trailing space"
+  RenderParseErr (PAlias kw) =
+    Text "  unknown alias "
+      :<>: ShowType (AppendSymbol "@" kw)
+      :<>: Text ", expected @yearly, @monthly, @weekly, @daily or @hourly"
+
+-- | A parse error names the field and the column it stopped at.
+type InFldAt :: FldName -> Natural -> ErrorMessage -> ErrorMessage
+type InFldAt nm col msg =
+  Text "  in the "
+    :<>: Text (FldLabel nm)
+    :<>: Text " field at column "
+    :<>: ShowType col
+    :<>: Text ": "
+    :<>: msg
+
+type WantLabel :: Want -> Symbol
+type family WantLabel want where
+  WantLabel WNum = "a number"
+  WantLabel WMonth = "a number or a month name (jan-dec)"
+  WantLabel WDay = "a number or a day name (mon-sun)"
 
 -- | Every message names the field it is about, and only that field.
 type InFld :: FldName -> ErrorMessage -> ErrorMessage
